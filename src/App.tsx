@@ -1,5 +1,6 @@
 import { CodeEditor } from "./features/editor/CodeEditor";
 import { FileTree } from "./features/file-explorer/FileTree";
+import Tabs from "./features/tabs/Tabs";
 
 function App() {
   return (
@@ -10,7 +11,8 @@ function App() {
       </div>
 
       {/* Editor Area */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 flex flex-col gap-1 overflow-hidden">
+        <Tabs />
         <CodeEditor />
       </div>
     </div>
