@@ -32,10 +32,26 @@ export const useTabsStore = create<TabsStoreState>((set) => ({
   },
 
   closeTab(fileId) {
-    set((state) => ({
-      tabs: state.tabs.filter((tab) => tab.fileId !== fileId),
-      activeTabId: state.activeTabId === fileId ? null : state.activeTabId,
-    }));
+    set((state) => {
+      const index = state.tabs.findIndex((t) => t.fileId === fileId);
+      if (index === -1) return state;
+
+      const newTabs = state.tabs.filter((t) => t.fileId !== fileId);
+
+      // Closing inactive tab → no active change
+      if (state.activeTabId !== fileId) {
+        return { tabs: newTabs };
+      }
+
+      // Pick neighbor
+      const left = newTabs[index - 1];
+      const right = newTabs[index];
+
+      return {
+        tabs: newTabs,
+        activeTabId: left?.fileId ?? right?.fileId ?? null,
+      };
+    });
   },
 
   setActiveTab(fileId) {

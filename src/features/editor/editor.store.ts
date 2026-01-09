@@ -1,25 +1,27 @@
 import { create } from "zustand";
+import { mockFiles } from "./mockFiles";
 
 type EditorState = {
-  activeFileId: string | null;
   files: Record<string, string>;
 
-  openFile: (id: string, content: string) => void;
+  loadFile: (id: string) => void;
   updateFile: (id: string, content: string) => void;
 };
 
 export const useEditorStore = create<EditorState>((set) => ({
-  activeFileId: null,
   files: {},
 
-  openFile: (id, content) =>
-    set((state) => ({
-      activeFileId: id,
-      files: {
-        ...state.files,
-        [id]: content,
-      },
-    })),
+  loadFile: (id) =>
+    set((state) => {
+      if (state.files[id]) return state;
+
+      return {
+        files: {
+          ...state.files,
+          [id]: mockFiles[id] ?? "",
+        },
+      };
+    }),
 
   updateFile: (id, content) =>
     set((state) => ({
