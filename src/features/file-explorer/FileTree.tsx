@@ -18,6 +18,7 @@ export function FileTree() {
     if (!activeWorkspaceId && workspaces.length > 0) {
       setActiveWorkspace(workspaces[0].id);
     }
+
   }, [workspaces, activeWorkspaceId, setActiveWorkspace]);
 
   useEffect(() => {
@@ -26,6 +27,8 @@ export function FileTree() {
     if (!trees[activeWorkspaceId]) {
       loadTree(activeWorkspaceId);
     }
+
+        console.log(trees);
   }, [activeWorkspaceId, loadTree, trees]);
 
   return (

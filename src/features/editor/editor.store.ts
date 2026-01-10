@@ -1,33 +1,37 @@
 import { create } from "zustand";
-import { mockFiles } from "./mockFiles";
+import { FileTreeService } from "../../services/files.services";
 
 type EditorState = {
   files: Record<string, string>;
 
-  loadFile: (id: string) => void;
+  loadFile: (id: string) => Promise<void>;
   updateFile: (id: string, content: string) => void;
 };
 
-export const useEditorStore = create<EditorState>((set) => ({
+const fileTreeServices = new FileTreeService();
+
+export const useEditorStore = create<EditorState>((set, get) => ({
   files: {},
 
-  loadFile: (id) =>
-    set((state) => {
-      if (state.files[id]) return state;
+  async loadFile(id) {
+    if (get().files[id] !== undefined) return;
 
-      return {
-        files: {
-          ...state.files,
-          [id]: mockFiles[id] ?? "",
-        },
-      };
-    }),
+    const data = await fileTreeServices.getNodeContent(id);
 
-  updateFile: (id, content) =>
+    set((state) => ({
+      files: {
+        ...state.files,
+        [id]: data.content,
+      },
+    }));
+  },
+
+  updateFile(id, content) {
     set((state) => ({
       files: {
         ...state.files,
         [id]: content,
       },
-    })),
+    }));
+  },
 }));

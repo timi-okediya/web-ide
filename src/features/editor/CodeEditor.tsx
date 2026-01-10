@@ -6,18 +6,15 @@ import { useEditorStore } from "./editor.store";
 export function CodeEditor() {
   const activeTabId = useTabsStore((s) => s.activeTabId);
 
-  const files = useEditorStore((s) => s.files);
+  const content = useEditorStore((s) => (activeTabId ? s.files[activeTabId] : ""));
   const loadFile = useEditorStore((s) => s.loadFile);
   const updateFile = useEditorStore((s) => s.updateFile);
 
-  // Ensure file content is loaded when tab changes
   useEffect(() => {
-    if (activeTabId && !files[activeTabId]) {
-      loadFile(activeTabId);
-    }
-  }, [activeTabId, files, loadFile]);
+    if (!activeTabId) return;
+    loadFile(activeTabId);
+  }, [activeTabId, loadFile]);
 
-  // No active tab → placeholder
   if (!activeTabId) {
     return (
       <div className="h-full flex items-center justify-center text-neutral-400">
@@ -29,7 +26,7 @@ export function CodeEditor() {
   return (
     <Editor
       key={activeTabId}
-      value={files[activeTabId] ?? ""}
+      value={content ?? ""}
       onChange={(value) => updateFile(activeTabId, value ?? "")}
       language="typescript"
       theme="vs-dark"
