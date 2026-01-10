@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useFileExplorerStore } from "./fileExplorer.store";
 import { FileNode } from "./FileNode";
 
@@ -10,37 +10,62 @@ export function FileTree() {
   const trees = useFileExplorerStore((s) => s.trees);
   const getWorkspaces = useFileExplorerStore((s) => s.getWorkspaces);
 
+  /**
+   * Load available workspaces ONCE
+   */
   useEffect(() => {
     getWorkspaces();
   }, [getWorkspaces]);
 
+  /**
+   * Ensure activeWorkspaceId is ALWAYS valid
+   *    (fixes stale localStorage bugs)
+   */
   useEffect(() => {
-    if (!activeWorkspaceId && workspaces.length > 0) {
+    if (workspaces.length === 0) return;
+
+    const exists = workspaces.some((w) => w.id === activeWorkspaceId);
+
+    if (!exists) {
       setActiveWorkspace(workspaces[0].id);
     }
-
   }, [workspaces, activeWorkspaceId, setActiveWorkspace]);
 
+  /**
+   * Memoize active tree reference
+   *    (prevents effect loops)
+   */
+  const activeTree = useMemo(() => {
+    if (!activeWorkspaceId) return null;
+    return trees[activeWorkspaceId] ?? null;
+  }, [activeWorkspaceId, trees]);
+
+  /**
+   * Load tree ONLY when missing
+   */
   useEffect(() => {
     if (!activeWorkspaceId) return;
+    if (activeTree) return;
 
-    if (!trees[activeWorkspaceId]) {
-      loadTree(activeWorkspaceId);
-    }
+    loadTree(activeWorkspaceId);
+  }, [activeWorkspaceId, activeTree, loadTree]);
 
-        console.log(trees);
-  }, [activeWorkspaceId, loadTree, trees]);
+  /**
+   * Render
+   */
+  if (!activeWorkspaceId || !activeTree) {
+    return <div className="text-sm text-neutral-500 p-2">Loading workspace…</div>;
+  }
 
   return (
     <div className="text-sm text-neutral-200">
-      {activeWorkspaceId &&
-        trees[activeWorkspaceId]?.map((node) => (
-          <FileNode
-            key={node.id}
-            node={node}
-            depth={0}
-          />
-        ))}
+      {activeTree.map((node) => (
+        <FileNode
+          key={node.id}
+          node={node}
+          depth={0}
+        />
+      ))}
     </div>
   );
 }
